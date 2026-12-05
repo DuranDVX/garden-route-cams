@@ -8,6 +8,16 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#060a0f">
+<script>
+  // Theme: 'auto' follows the computer, or 'light' / 'dark'. Set before paint.
+  window.themePref = (() => { try { return localStorage.getItem('theme') || 'auto'; } catch (e) { return 'auto'; } })();
+  window.applyTheme = () => {
+    const t = themePref === 'auto' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : themePref;
+    document.documentElement.dataset.theme = t;
+    document.querySelector('meta[name=theme-color]').content = t === 'light' ? '#eef0ec' : '#060a0f';
+  };
+  applyTheme();
+</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="GR Cams">
@@ -19,15 +29,29 @@
     --bg:#060a0f; --panel:#0b131b; --panel2:#0e1a24; --line:#163041;
     --cyan:#2fe6d6; --cyan-dim:#1b8a86; --amber:#f5a623; --live:#ff3b47;
     --text:#d4ecef; --muted:#5f8591; --mono:"Share Tech Mono",ui-monospace,monospace;
+    --cy:47,230,214; --h1:#eafffb; --ink:#0a0a0a; --ext:#0a1017; --barbg:#05080c; --shade:rgba(6,10,15,.55); --line2:#1f4357;
   }
+  :root[data-theme="light"] {
+    color-scheme:light;
+    --bg:#eef0ec; --panel:#ffffff; --panel2:#fbfcfa; --line:#d9dee2; --line2:#bcc5cc;
+    --cyan:#0a8f86; --cyan-dim:#5a9f9a; --amber:#c98800; --live:#d02f2f;
+    --text:#0e1317; --muted:#5b6670;
+    --cy:10,143,134; --h1:#0e1317; --ink:#ffffff; --ext:#e4e8e6; --barbg:#ffffff; --shade:rgba(6,10,15,.35);
+  }
+  :root[data-theme="light"] h1 { text-shadow:none; }
+  :root[data-theme="light"] .status::before { box-shadow:none; }
+  :root[data-theme="light"] .cam:hover, :root[data-theme="light"] .cam:focus-visible,
+  :root[data-theme="light"] nav a:hover { box-shadow:none; }
+  #themeBtn { margin-left:auto; border:1px solid var(--line2); background:transparent; color:var(--muted); font-family:var(--mono); font-size:10px; letter-spacing:.14em; text-transform:uppercase; padding:5px 9px; cursor:pointer; border-radius:0; white-space:nowrap; }
+  #themeBtn:hover { color:var(--text); border-color:var(--cyan); }
   * { box-sizing:border-box; }
   body {
     margin:0; background:var(--bg); color:var(--text);
     font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;
     background-image:
-      linear-gradient(rgba(47,230,214,.04) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(47,230,214,.04) 1px, transparent 1px),
-      radial-gradient(1200px 600px at 50% -10%, rgba(47,230,214,.08), transparent 70%);
+      linear-gradient(rgba(var(--cy),.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(var(--cy),.04) 1px, transparent 1px),
+      radial-gradient(1200px 600px at 50% -10%, rgba(var(--cy),.08), transparent 70%);
     background-size:44px 44px, 44px 44px, 100% 100%;
     min-height:100dvh;
   }
@@ -35,14 +59,14 @@
   .brand { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
   h1 {
     font:700 21px/1 "Orbitron",sans-serif; margin:0; letter-spacing:.06em;
-    color:#eafffb; text-transform:uppercase;
-    text-shadow:0 0 12px rgba(47,230,214,.45);
+    color:var(--h1); text-transform:uppercase;
+    text-shadow:0 0 12px rgba(var(--cy),.45);
   }
   .status {
     font-family:var(--mono); font-size:11px; letter-spacing:.14em; color:var(--cyan);
     border:1px solid var(--cyan-dim); border-radius:3px; padding:3px 8px;
     display:inline-flex; align-items:center; gap:7px; text-transform:uppercase;
-    background:rgba(47,230,214,.06);
+    background:rgba(var(--cy),.06);
   }
   .status::before {
     content:""; width:7px; height:7px; border-radius:50%; background:var(--cyan);
@@ -58,11 +82,11 @@
   h2::after { content:""; flex:1; height:1px; background:linear-gradient(90deg,var(--line),transparent); }
   nav { display:flex; flex-wrap:wrap; gap:8px; padding:4px 16px 14px; }
   nav a {
-    color:var(--cyan); text-decoration:none; background:rgba(47,230,214,.05);
+    color:var(--cyan); text-decoration:none; background:rgba(var(--cy),.05);
     border:1px solid var(--line); border-radius:3px; padding:8px 14px;
     font-family:var(--mono); font-size:13px; letter-spacing:.06em; transition:.15s;
   }
-  nav a:hover { border-color:var(--cyan); box-shadow:0 0 14px rgba(47,230,214,.25); background:rgba(47,230,214,.1); }
+  nav a:hover { border-color:var(--cyan); box-shadow:0 0 14px rgba(var(--cy),.25); background:rgba(var(--cy),.1); }
   #tide {
     margin:0 16px 14px; background:var(--panel); border:1px solid var(--line);
     border-radius:4px; padding:10px 12px; position:relative;
@@ -97,31 +121,31 @@
   .cam::before { top:5px; left:5px; border-right:0; border-bottom:0; }
   .cam::after { bottom:5px; right:5px; border-left:0; border-top:0; }
   .cam:hover, .cam:focus-visible {
-    border-color:var(--cyan); outline:none; box-shadow:0 0 18px rgba(47,230,214,.22);
+    border-color:var(--cyan); outline:none; box-shadow:0 0 18px rgba(var(--cy),.22);
   }
   .cam:hover::before, .cam:hover::after, .cam:focus-visible::before, .cam:focus-visible::after { opacity:.85; }
   .cam .pic { position:relative; aspect-ratio:16/9; background:#000; }
   .cam .pic::after {
     content:""; position:absolute; inset:0; pointer-events:none;
-    background:linear-gradient(transparent 60%, rgba(6,10,15,.55));
+    background:linear-gradient(transparent 60%, var(--shade));
   }
-  .cam .pic.ext { display:flex; align-items:center; justify-content:center; background:#0a1017; color:var(--muted); font-family:var(--mono); font-size:12px; text-align:center; padding:8px; }
+  .cam .pic.ext { display:flex; align-items:center; justify-content:center; background:var(--ext); color:var(--muted); font-family:var(--mono); font-size:12px; text-align:center; padding:8px; }
   .cam img { width:100%; height:100%; object-fit:cover; display:block; }
   .cam .tag {
     position:absolute; left:8px; top:8px; z-index:1; font-family:var(--mono);
     font-size:10px; letter-spacing:.12em; font-weight:400; padding:3px 7px; border-radius:2px;
-    color:#0a0a0a; background:var(--live); display:inline-flex; align-items:center; gap:5px;
+    color:var(--ink); background:var(--live); display:inline-flex; align-items:center; gap:5px;
   }
-  .cam .tag::before { content:""; width:5px; height:5px; border-radius:50%; background:#0a0a0a; }
+  .cam .tag::before { content:""; width:5px; height:5px; border-radius:50%; background:var(--ink); }
   .cam .tag.still { background:var(--amber); }
   .cam .name { padding:9px 11px; display:flex; justify-content:space-between; gap:8px; align-items:baseline; border-top:1px solid var(--line); }
   .cam .src { color:var(--cyan-dim); font-family:var(--mono); font-size:11px; letter-spacing:.05em; white-space:nowrap; }
   #big { position:fixed; inset:0; height:100dvh; background:#000; display:none; flex-direction:column; z-index:10; padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
   #big.open { display:flex; }
-  #bar { display:flex; align-items:center; justify-content:space-between; padding:8px 10px 8px 14px; background:#05080c; color:var(--text); border-bottom:1px solid var(--line); }
+  #bar { display:flex; align-items:center; justify-content:space-between; padding:8px 10px 8px 14px; background:var(--barbg); color:var(--text); border-bottom:1px solid var(--line); }
   #title { font-family:var(--mono); font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--cyan); }
-  #close { background:rgba(47,230,214,.06); border:1px solid var(--cyan-dim); color:var(--cyan); width:40px; height:40px; border-radius:3px; font-size:20px; flex:none; line-height:1; cursor:pointer; transition:.15s; }
-  #close:hover { background:rgba(47,230,214,.16); border-color:var(--cyan); }
+  #close { background:rgba(var(--cy),.06); border:1px solid var(--cyan-dim); color:var(--cyan); width:40px; height:40px; border-radius:3px; font-size:20px; flex:none; line-height:1; cursor:pointer; transition:.15s; }
+  #close:hover { background:rgba(var(--cy),.16); border-color:var(--cyan); }
   #stage { flex:1; min-height:0; display:flex; align-items:center; justify-content:center; }
   #stage iframe { width:100%; height:100%; border:0; }
   #stage img { max-width:100%; max-height:100%; object-fit:contain; }
@@ -133,6 +157,7 @@
   <div class="brand">
     <h1>Garden Route Cams</h1>
     <span class="status">Live feed</span>
+    <button id="themeBtn" title="Theme: auto, light or dark"></button>
   </div>
   <p>KNYSNA · PLETTENBERG BAY · SEDGEFIELD · WILDERNESS · GEORGE · MOSSEL BAY — tap a camera to enlarge.</p>
 </header>
@@ -232,7 +257,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && big.classList.conta
 if (location.hash === '#cam') history.replaceState(null, '', location.pathname);
 
 // Tide graph: hourly sea level at the Knysna Heads for today and tomorrow.
-const T_CURVE = '#2fe6d6', T_GRID = '#163041', T_NOW = '#f5a623';
+const css = k => getComputedStyle(document.documentElement).getPropertyValue(k).trim();
 let tideData;
 async function loadTide() {
   try {
@@ -247,6 +272,7 @@ function drawTide() {
   if (!tideData) return;
   const svg = document.getElementById('tsvg'), { t0, v: all } = tideData;
   const W = svg.clientWidth, H = 150, top = 30, bot = 36;
+  const T_CURVE = css('--cyan'), T_GRID = css('--line'), T_NOW = css('--amber');
   const nowAll = (Date.now() - t0) / 3600000;
   // Wide screen: 48 hours from midnight. Phone: 24 hours from 2 hours before now.
   const span = W < 600 ? 24 : 48;
@@ -296,6 +322,18 @@ loadTide();
 addEventListener('resize', drawTide);
 setInterval(drawTide, 300000);
 setInterval(loadTide, 6 * 3600000);
+
+// Theme switch: auto, light, dark.
+const themeBtn = document.getElementById('themeBtn');
+const themeLabel = () => { themeBtn.textContent = { auto: '◐ Auto', light: '☀ Light', dark: '☾ Dark' }[themePref]; };
+function themeChanged() { applyTheme(); themeLabel(); drawTide(); }
+themeBtn.onclick = () => {
+  themePref = { auto: 'light', light: 'dark', dark: 'auto' }[themePref];
+  try { localStorage.setItem('theme', themePref); } catch (e) {}
+  themeChanged();
+};
+matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => themePref === 'auto' && themeChanged());
+themeLabel();
 
 // Refresh the thumbnails every 2 minutes.
 setInterval(() => document.querySelectorAll('.cam img').forEach(im => { im.src = thumb(CAMS[im.dataset.i]); }), 120000);
